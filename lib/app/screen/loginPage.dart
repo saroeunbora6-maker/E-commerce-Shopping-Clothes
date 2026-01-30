@@ -8,149 +8,147 @@ class Loginpage extends StatefulWidget {
   @override
   State<Loginpage> createState() => _LoginpageState();
 }
- bool islaoding=false;
+
 class _LoginpageState extends State<Loginpage> {
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  bool isLoading = false;
+
+  void login() async {
+    final email = emailController.text.trim();
+    final password = passwordController.text.trim();
+
+    if (email.isEmpty || password.isEmpty) {
+      showError("Please enter email and password");
+      return;
+    }
+
+    setState(() => isLoading = true);
+    await Future.delayed(const Duration(seconds: 2));
+    setState(() => isLoading = false);
+
+    if (!mounted) return;
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const Homepage()),
+    );
+  }
+
+  void showError(String message) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("Error"),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("OK"),
+          )
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 69, 161, 236),
-     body: SafeArea(
-    child: Column(
-      children: [
-        SizedBox(height: 20,),
-      Text("Welcon to LoginPage",style: TextStyle(fontSize: 25,fontWeight: FontWeight.bold,color: Colors.white),),
-
-      SizedBox(height: 160,),
-      Center(
-        child: Container(
-          height: 340,
-          width: 370,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.5),
-                blurRadius: 5,
-                spreadRadius: 5,
-              )
+      body: SafeArea(
+        child: Center(
+          child: Column(
+            children: [
+              const SizedBox(height: 20),
+              const Text(
+                "Welcome to Login Page",
+                style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: Colors.white),
+              ),
+               SizedBox(height: 150),
+              buildForm(),
+               SizedBox(height: 40),
+              InkWell(
+                onTap: isLoading ? null : login,
+                child: Container(
+                  height: 60,
+                  width: 350,
+                  decoration: BoxDecoration(
+                    color: Colors.brown,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Center(
+                    child: isLoading
+                        ? const CircularProgressIndicator(color: Colors.white)
+                        : const Text(
+                            "Login",
+                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+                          ),
+                  ),
+                ),
+              ),
             ],
           ),
-          child: Column(
-              children: [
-                SizedBox(height: 15,),
-                Text("Login Page",style: TextStyle(fontSize: 25,fontWeight: FontWeight.bold),),
-                SizedBox(height: 60,),
-                Container(
-                  height: 60,
-                  width: 360,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.5),
-                        blurRadius: 5,
-                        spreadRadius: 2,
-                      )
-                    ],
-                  ),
-                  child: TextField(
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: InputDecoration(
-                      hintText: "pleas input Email",
-                      labelText: "Email",
-                      prefixIcon: const Icon(Icons.email),
-                      border: InputBorder.none
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Container(
-                   height: 60,
-                  width: 360,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.5),
-                        blurRadius: 5,
-                        spreadRadius: 2,
-                      )
-                    ],
-                  ),
-                  child: TextField(
-                    obscureText: true, 
-                    decoration: InputDecoration(
-                      hintText: "pleas input password",
-                      labelText: "Password",
-                      prefixIcon: const Icon(Icons.lock),
-                      suffixIcon: const Icon(Icons.visibility), 
-                      border: InputBorder.none
-                    ),
-                  ),
-                ),
-               
-                 Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                   children: [
-                    Text("Do you want to SignUp",style: TextStyle(fontSize: 15,fontWeight: FontWeight.normal),),
-                     TextButton(onPressed: (){
-                        Navigator.push(context, MaterialPageRoute(builder: (context)=>Signuppage()));
-                      },
-                       child: Text("SignUp")),
-                   ],
-                 ),
-                
-                Padding(
-                  padding: const EdgeInsets.only(top: 1,left: 110,),
-                  child: Text("ForgetPassword",style: TextStyle(color: Colors.blue),),
-                )
-              ],
-)
         ),
       ),
-      SizedBox(height: 50,),
-      InkWell(
-  onTap: islaoding ? null : () async {
-    setState(() {
-      islaoding = true; 
-    });
-    await Future.delayed(const Duration(seconds: 2));
+    );
+  }
 
-    if (context.mounted) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const Homepage()),
-      );
-    }
-    setState(() {
-    islaoding = false;
-    });
-  },
-  child: Container(
-    height: 60,
-    width: 350,
-    decoration: BoxDecoration(
-      color: Colors.brown,
-      borderRadius: BorderRadius.circular(15),
-    ),
-    child: Center(
-      child: islaoding
-          ? const CircularProgressIndicator(color: Colors.white)
-          : const Text(
-              "Login",
-              style: TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+  Widget buildForm() {
+    return Container(
+      height: 340,
+      width: 370,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: Colors.white,
+      ),
+      child: Column(
+        children: [
+          const Text("Login", style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 40),
+
+          buildTextField(emailController, "Email", Icons.email, false),
+          const SizedBox(height: 20),
+
+          buildTextField(passwordController, "Password", Icons.lock, true),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text("Do you want to SignUp?"),
+              TextButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const Signuppage()),
+                  );
+                },
+                child: const Text("Sign Up"),
               ),
-            ),
-    ),
-  ),
-)
-      ],
-    )
-    ),
+            ],
+          ),
+
+          const Text("Forget Password", style: TextStyle(color: Colors.blue)),
+        ],
+      ),
+    );
+  }
+
+  Widget buildTextField(
+    TextEditingController controller,
+    String label,
+    IconData icon,
+    bool obscure,
+  ) {
+    return TextField(
+      controller: controller,
+      obscureText: obscure,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon),
+        border: const OutlineInputBorder(),
+      ),
     );
   }
 }

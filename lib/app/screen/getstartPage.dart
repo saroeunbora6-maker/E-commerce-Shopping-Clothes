@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:project_assignment_app/app/screen/homePage.dart';
 import 'package:project_assignment_app/app/screen/loginPage.dart';
-
 class Getstartpage extends StatefulWidget {
   const Getstartpage({super.key});
 
@@ -100,7 +98,7 @@ class _GetstartpageState extends State<Getstartpage> {
                         vertical: 14,
                       ),
                     ),
-                    onPressed: isBtnLoading ? null : () async {
+                   onPressed: isBtnLoading? null : () async {
                   if (isLastPage) {
                     setState(() {
                       isBtnLoading = true;
